@@ -96,7 +96,6 @@ class DataHandlerHook
     private function getLocalDataHandlerInstance(DataHandler $parentDataHandler): DataHandler
     {
         $localDataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $localDataHandler->copyTree = $parentDataHandler->copyTree;
         $localDataHandler->enableLogging = $parentDataHandler->enableLogging;
         // Transformations should NOT be carried out during copy
         $localDataHandler->dontProcessTransformations = true;
@@ -104,7 +103,6 @@ class DataHandlerHook
         // the current process is an import process
         $localDataHandler->isImporting = $parentDataHandler->isImporting;
         $localDataHandler->bypassAccessCheckForRecords = $parentDataHandler->bypassAccessCheckForRecords;
-        $localDataHandler->bypassWorkspaceRestrictions = $parentDataHandler->bypassWorkspaceRestrictions;
         return $localDataHandler;
     }
 
