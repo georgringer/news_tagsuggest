@@ -12,12 +12,10 @@ namespace GeorgRinger\NewsTagsuggest\Hooks;
  */
 
 use GeorgRinger\NewsTagsuggest\Repository\SuggestRegistryRepository;
-use TYPO3\CMS\Backend\Utility\BackendUtility as BackendUtilityCore;
-use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use GeorgRinger\NewsTagsuggest\Service\TagTargetPageResolver;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\StringUtility;
-use TYPO3\CMS\Extbase\Utility\DebuggerUtility;
 
 class DataHandlerHook
 {
@@ -79,24 +77,15 @@ class DataHandlerHook
      * @param int $possiblePid
      * @return int
      */
-    protected function getTargetPage($possibleRecordId, int $possiblePid): int
+    protected function getTargetPage(int|string $possibleRecordId, int $possiblePid): int
     {
-        $targetPage = 0;
-        if (!str_starts_with((string)$possibleRecordId, 'NEW')) {
-            $newsRecord = BackendUtilityCore::getRecord('tx_news_domain_model_news', $possibleRecordId);
-            $targetPage = $newsRecord['pid'];
-        } elseif ($possiblePid) {
-            $targetPage = $possiblePid;
-        }
-
-        $pagesTsConfig = BackendUtilityCore::getPagesTSconfig($targetPage);
-        return (int)($pagesTsConfig['tx_news.']['tagPid'] ?? $targetPage);
+        return GeneralUtility::makeInstance(TagTargetPageResolver::class)
+            ->resolveForNewsRecord($possibleRecordId, $possiblePid);
     }
 
     private function getLocalDataHandlerInstance(DataHandler $parentDataHandler): DataHandler
     {
         $localDataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $localDataHandler->copyTree = $parentDataHandler->copyTree;
         $localDataHandler->enableLogging = $parentDataHandler->enableLogging;
         // Transformations should NOT be carried out during copy
         $localDataHandler->dontProcessTransformations = true;
@@ -104,18 +93,12 @@ class DataHandlerHook
         // the current process is an import process
         $localDataHandler->isImporting = $parentDataHandler->isImporting;
         $localDataHandler->bypassAccessCheckForRecords = $parentDataHandler->bypassAccessCheckForRecords;
-        $localDataHandler->bypassWorkspaceRestrictions = $parentDataHandler->bypassWorkspaceRestrictions;
         return $localDataHandler;
     }
 
     private function getSuggestRepository(): SuggestRegistryRepository
     {
         return GeneralUtility::makeInstance(SuggestRegistryRepository::class);
-    }
-
-    private function getBackendUser(): BackendUserAuthentication
-    {
-        return $GLOBALS['BE_USER'];
     }
 
 }

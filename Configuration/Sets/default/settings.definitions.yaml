@@ -1,0 +1,10 @@
+categories:
+  news-tagsuggest: ~
+  news-tagsuggest.settings:
+    parent: news-tagsuggest
+
+settings:
+  newsTagsuggest.storagePid:
+    category: news-tagsuggest.settings
+    type: page
+    default: 0
