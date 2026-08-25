@@ -18,9 +18,19 @@ Install this extension just as any other TYPO3 extension:
 
 ## Configuration
 
-The following Page TsConfig can be used to define on which page the new tag is persisted:
+Newly created tags need a target page (pid) to be stored on. The target page is
+resolved in the following order, first match wins:
 
-```typo3_typoscript
-# Tags will be saved on page with ID 123
-tx_news.tagPid = 123
-```
+1. **Page TsConfig** `tx_news.tagPid` — explicit, per-page override:
+
+   ```typo3_typoscript
+   # Tags will be saved on page with ID 123
+   tx_news.tagPid = 123
+   ```
+
+2. **Site setting** `newsTagsuggest.storagePid` — lets editors collect all tags
+   created site-wide on one central page, configurable per site under
+   *Site Management > Sites > Edit > News Tagsuggest > Settings*.
+
+3. **Fallback**: the pid of the news record being edited (previous default
+   behaviour, used if neither of the above is configured).
